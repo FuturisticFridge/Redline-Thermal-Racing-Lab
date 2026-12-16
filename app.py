@@ -19,7 +19,8 @@ div[data-testid="stElementContainer"]:has(iframe) {position:fixed; inset:0; z-in
 iframe[title$="redline"] {height:100vh!important;height:100dvh!important;width:100%!important;display:block;border:none}
 </style>""", unsafe_allow_html=True)
 
-race_lab = declare_component("redline", path=str(Path(__file__).with_name("game")))
+# Give returning browsers a fresh asset URL for the new motion behavior.
+race_lab = declare_component("v2_redline", path=str(Path(__file__).with_name("game")))
 data = catalog()
 event = race_lab(catalog=data, audit=st.session_state.get("audit"), key="redline-lab", default=None)
 if isinstance(event, dict) and event.get("id") != st.session_state.get("last_event"):

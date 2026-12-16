@@ -1,20 +1,18 @@
-// Start animated unless the player explicitly turned motion off in this browser.
+// Each new game page starts animated. The switch only affects the current page.
 const GameMotion=(()=>{
- const preference=new EventTarget(),key='redline-motion';
+ const preference=new EventTarget();
  const button=document.getElementById('motion');
  let on=true;
- try{on=localStorage.getItem(key)!=='off';}catch{} // Some embeds block storage.
  function refresh(){
    preference.matches=!on;
    document.documentElement.classList.toggle('motion',on);
    button.setAttribute('aria-checked',String(on));
-   button.title=(on?'Turn off':'Turn on')+' installation animations, camera moves and menu effects';
+   button.title=on?'Turn off animations until you reload the game':'Turn on installation animations, camera moves and menu effects';
    button.innerHTML=icon('orbit',17)+' Motion '+(on?'on':'off');
    preference.dispatchEvent(new Event('change'));
  }
  button.onclick=()=>{
    on=!on;
-   try{localStorage.setItem(key,on?'on':'off');}catch{}
    refresh();
    Presentation.clearInstall();
  };
