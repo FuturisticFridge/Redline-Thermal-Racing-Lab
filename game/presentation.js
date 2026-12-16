@@ -1,30 +1,23 @@
-// Follow the device until the player makes an explicit in-game choice.
-// Embedded browsers may request reduced motion even on a gaming PC.
+// Start animated unless the player explicitly turned motion off in this browser.
 const GameMotion=(()=>{
- const system=matchMedia('(prefers-reduced-motion: reduce)');
  const preference=new EventTarget(),key='redline-motion';
- let enabled=null;
- try{
-   const value=localStorage.getItem(key);
-   if(value==='on'||value==='off')enabled=value==='on';
- }catch{} // Storage can be disabled in embedded browsers.
+ const button=document.getElementById('motion');
+ let on=true;
+ try{on=localStorage.getItem(key)!=='off';}catch{} // Some embeds block storage.
  function refresh(){
-   const on=enabled??!system.matches;
    preference.matches=!on;
    document.documentElement.classList.toggle('motion',on);
-   const button=document.getElementById('motion');
    button.setAttribute('aria-checked',String(on));
-   button.title='Toggle installation animations, camera moves and menu effects';
+   button.title=(on?'Turn off':'Turn on')+' installation animations, camera moves and menu effects';
    button.innerHTML=icon('orbit',17)+' Motion '+(on?'on':'off');
    preference.dispatchEvent(new Event('change'));
  }
- document.getElementById('motion').onclick=()=>{
-   enabled=preference.matches;
-   try{localStorage.setItem(key,enabled?'on':'off');}catch{}
+ button.onclick=()=>{
+   on=!on;
+   try{localStorage.setItem(key,on?'on':'off');}catch{}
    refresh();
    Presentation.clearInstall();
  };
- system.addEventListener?.('change',()=>{if(enabled===null)refresh();});
  refresh();
  return preference;
 })();
